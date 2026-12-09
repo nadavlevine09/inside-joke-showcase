@@ -1,0 +1,54 @@
+name: Update stats
+
+on:
+  schedule:
+    # 6:32 PM Eastern while on standard time (EST = UTC-5).
+    # When daylight saving starts in March, change to: '32 22 * * *'
+    - cron: '32 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read stats and update README / stats.json
+        id: stats
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+        run: node scripts/update-stats.mjs
+
+      - name: Commit and push
+        if: steps.stats.outputs.changed == 'true'
+        env:
+          MESSAGE: ${{ steps.stats.outputs.message }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md stats.json
+          git commit -m "$MESSAGE"
+          git pull --rebase
+          git push
+
+      - name: Email the new numbers
+        if: steps.stats.outputs.changed == 'true'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          curl --silent --show-error --fail-with-body --max-time 30 \
+            --retry 3 --retry-all-errors --retry-delay 10 \
+            -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" \
+            -H 'Content-Type: application/json' \
+            --data "@$RUNNER_TEMP/email.json"

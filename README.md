@@ -4,7 +4,9 @@
 
 A live party game for friend groups. Everyone writes jokes about the group on their phone, the jokes get shuffled into one deck, and players take turns judging which one best fits a prompt. A shared TV screen shows the game to the whole room.
 
+<!-- stats:start -->
 About 27 players have played 370+ rounds so far.
+<!-- stats:end -->
 
 ## How to play (24-second video)
 
