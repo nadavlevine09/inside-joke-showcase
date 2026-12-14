@@ -40,7 +40,7 @@ I designed the game and built it by directing Claude Code. I decided what each c
 The parts I'd point to:
 
 - **Game rules run in the database, not the browser.** Dealing, submitting, picking a winner and timers run as Postgres functions. A player can't see someone else's hand or force a result by editing the page.
-- **Row-level security.** Only members of a group can read that group's jokes. I found and closed a leak where game content was readable through public reads. The TV now gets its state from one locked-down function that returns only what the screen needs, and only shows cards during judging.
+- **Row-level security.** Only members of a group can read that group's jokes. I asked Claude to audit the privacy rules. It found a leak where game content was readable through public reads, which was then fixed. The TV now gets its state from one locked-down function that returns only what the screen needs, and only shows cards during judging.
 - **Realtime without a custom server.** Phones stay in sync through Supabase Realtime (database changes pushed over websockets). I also fixed reconnects so phones that drop off don't flood the server when they come back.
 
 ## Architecture
